@@ -1,5 +1,11 @@
 Set-StrictMode -Version 2.0
 
+# Repository duy nhat dung de kiem tra va tai ban cap nhat (owner/repo).
+# Doi gia tri nay neu phat hanh tu repository khac.
+$script:HddtUpdateRepository = 'KHOGIONGMIENNAM/hddt-downloader-windows'
+
+function Get-HddtReleasesPageUrl { return ('https://github.com/{0}/releases/latest' -f $script:HddtUpdateRepository) }
+
 function Get-HddtAppVersion {
     param([Parameter(Mandatory = $true)][string]$Root)
     $manifest = [IO.File]::ReadAllText((Join-Path $Root 'app-version.json'), [Text.Encoding]::UTF8) | ConvertFrom-Json
@@ -48,9 +54,10 @@ function Test-HddtReleaseUrl {
     $uri = $null
     if (-not [uri]::TryCreate($Url, [UriKind]::Absolute, [ref]$uri)) { return $false }
     if ($uri.Scheme -ne 'https' -or $uri.Host -ne 'github.com' -or -not $uri.IsDefaultPort -or $uri.UserInfo.Length -gt 0) { return $false }
-    $prefix = '/dieutx/hddt-downloader-windows/releases/'
+    $prefix = '/' + $script:HddtUpdateRepository + '/releases/'
     if ($Asset) { $prefix += 'download/' }
-    return $uri.AbsolutePath.StartsWith($prefix, [StringComparison]::Ordinal)
+    # Ten owner/repo tren GitHub khong phan biet hoa thuong.
+    return $uri.AbsolutePath.StartsWith($prefix, [StringComparison]::OrdinalIgnoreCase)
 }
 
 function ConvertFrom-HddtRelease {
@@ -94,7 +101,7 @@ function ConvertFrom-HddtRelease {
 function Get-HddtLatestRelease {
     param([string]$CurrentVersion)
     [Net.ServicePointManager]::SecurityProtocol = [Net.ServicePointManager]::SecurityProtocol -bor [Net.SecurityProtocolType]::Tls12
-    $release = Invoke-RestMethod -Uri 'https://api.github.com/repos/dieutx/hddt-downloader-windows/releases/latest' -Headers @{
+    $release = Invoke-RestMethod -Uri ('https://api.github.com/repos/{0}/releases/latest' -f $script:HddtUpdateRepository) -Headers @{
         'User-Agent' = ('HDDT-Downloader/' + $CurrentVersion); 'Accept' = 'application/vnd.github+json'; 'X-GitHub-Api-Version' = '2022-11-28'
     } -TimeoutSec 15 -ErrorAction Stop
     return (ConvertFrom-HddtRelease -Release $release -CurrentVersion $CurrentVersion)

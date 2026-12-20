@@ -17,11 +17,11 @@ function Assert-UpdateThrows {
 
 function New-TestRelease {
     return [pscustomobject]@{
-        tag_name = 'v1.2.0'; html_url = 'https://github.com/dieutx/hddt-downloader-windows/releases/tag/v1.2.0'
+        tag_name = 'v1.2.0'; html_url = 'https://github.com/KHOGIONGMIENNAM/hddt-downloader-windows/releases/tag/v1.2.0'
         draft = $false; prerelease = $false; body = 'Synthetic release notes'; published_at = '2026-01-01T00:00:00Z'
         assets = @(
-            [pscustomobject]@{ name = 'source.zip'; browser_download_url = 'https://github.com/dieutx/hddt-downloader-windows/releases/download/v1.2.0/source.zip'; size = 20 }
-            [pscustomobject]@{ name = 'HDDT-Downloader-v1.2.0-windows.zip'; browser_download_url = 'https://github.com/dieutx/hddt-downloader-windows/releases/download/v1.2.0/HDDT-Downloader-v1.2.0-windows.zip'; size = 100 }
+            [pscustomobject]@{ name = 'source.zip'; browser_download_url = 'https://github.com/KHOGIONGMIENNAM/hddt-downloader-windows/releases/download/v1.2.0/source.zip'; size = 20 }
+            [pscustomobject]@{ name = 'HDDT-Downloader-v1.2.0-windows.zip'; browser_download_url = 'https://github.com/KHOGIONGMIENNAM/hddt-downloader-windows/releases/download/v1.2.0/HDDT-Downloader-v1.2.0-windows.zip'; size = 100 }
         )
     }
 }
@@ -36,7 +36,7 @@ $info = ConvertFrom-HddtRelease $release '1.1.0'
 Assert-Update $info.IsNewer 'New version is detected'
 Assert-Update ($info.AssetName -eq 'HDDT-Downloader-v1.2.0-windows.zip') 'Select Windows portable asset, not source archive'
 Assert-Update ($info.Notes -eq $release.body) 'Release notes are available to the UI'
-$exeAsset = [pscustomobject]@{ name = 'HDDT-Downloader-v1.2.0-windows.exe'; browser_download_url = 'https://github.com/dieutx/hddt-downloader-windows/releases/download/v1.2.0/HDDT-Downloader-v1.2.0-windows.exe'; size = 100; digest = ('sha256:' + ('a' * 64)) }
+$exeAsset = [pscustomobject]@{ name = 'HDDT-Downloader-v1.2.0-windows.exe'; browser_download_url = 'https://github.com/KHOGIONGMIENNAM/hddt-downloader-windows/releases/download/v1.2.0/HDDT-Downloader-v1.2.0-windows.exe'; size = 100; digest = ('sha256:' + ('a' * 64)) }
 $release.assets += $exeAsset
 $exeInfo = ConvertFrom-HddtRelease $release '1.1.1'
 Assert-Update ($exeInfo.PackageKind -eq 'exe') 'Prefer single EXE over folder ZIP'
@@ -62,7 +62,12 @@ Assert-UpdateThrows { ConvertFrom-HddtRelease $release '1.1.0' } 'Prerelease is 
 $release = New-TestRelease
 $release.html_url = 'https://github.com/other/project/releases/tag/v1.2.0'
 Assert-UpdateThrows { ConvertFrom-HddtRelease $release '1.1.0' } 'Unrelated release URL is rejected'
-foreach ($url in @('http://github.com/dieutx/hddt-downloader-windows/releases/latest', 'https://github.com.evil.example/dieutx/hddt-downloader-windows/releases/latest', 'https://user@github.com/dieutx/hddt-downloader-windows/releases/latest', 'file:///C:/test.zip')) {
+$release = New-TestRelease
+$release.html_url = 'https://github.com/dieutx/hddt-downloader-windows/releases/tag/v1.2.0'
+Assert-UpdateThrows { ConvertFrom-HddtRelease $release '1.1.0' } 'Upstream release URL is rejected after switching to the fork'
+Assert-Update (Test-HddtReleaseUrl 'https://github.com/khogiongmiennam/hddt-downloader-windows/releases/latest') 'Repository owner comparison ignores case'
+Assert-Update ((Get-HddtReleasesPageUrl) -eq 'https://github.com/KHOGIONGMIENNAM/hddt-downloader-windows/releases/latest') 'GUI release page points to the configured repository'
+foreach ($url in @('http://github.com/KHOGIONGMIENNAM/hddt-downloader-windows/releases/latest', 'https://github.com.evil.example/KHOGIONGMIENNAM/hddt-downloader-windows/releases/latest', 'https://user@github.com/KHOGIONGMIENNAM/hddt-downloader-windows/releases/latest', 'file:///C:/test.zip')) {
     Assert-Update (-not (Test-HddtReleaseUrl $url)) 'Only official HTTPS release URLs are accepted'
 }
 $release = New-TestRelease
@@ -78,7 +83,7 @@ Assert-Update ($null -eq $context.Cancellation) 'Cancelled download releases can
 try {
     function Invoke-RestMethod {
         param($Uri, $Headers, $TimeoutSec, $ErrorAction)
-        Assert-Update ($Uri -eq 'https://api.github.com/repos/dieutx/hddt-downloader-windows/releases/latest') 'Update check uses official latest stable endpoint'
+        Assert-Update ($Uri -eq 'https://api.github.com/repos/KHOGIONGMIENNAM/hddt-downloader-windows/releases/latest') 'Update check uses official latest stable endpoint'
         Assert-Update ($TimeoutSec -le 20) 'Update check has a bounded timeout'
         Assert-Update (-not $Headers.ContainsKey('Authorization')) 'Update check never uses invoice login token'
         return (New-TestRelease)

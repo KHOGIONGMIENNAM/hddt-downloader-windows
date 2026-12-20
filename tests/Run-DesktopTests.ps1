@@ -79,9 +79,9 @@ try {
     $null = New-Item -ItemType Directory -Path $testDirectory
     # Ban cap nhat phai hien thong tin va duoc xu ly ca khi khong tai hoa don.
     $testRelease = [pscustomobject]@{
-        Version = '1.2.0'; IsNewer = $true; ReleaseUrl = 'https://github.com/dieutx/hddt-downloader-windows/releases/tag/v1.2.0'
+        Version = '1.2.0'; IsNewer = $true; ReleaseUrl = 'https://github.com/KHOGIONGMIENNAM/hddt-downloader-windows/releases/tag/v1.2.0'
         Notes = 'Synthetic release notes'; PublishedAt = '2026-01-01T00:00:00Z'
-        DownloadUrl = 'https://github.com/dieutx/hddt-downloader-windows/releases/download/v1.2.0/HDDT-Downloader-v1.2.0-windows.zip'
+        DownloadUrl = 'https://github.com/KHOGIONGMIENNAM/hddt-downloader-windows/releases/download/v1.2.0/HDDT-Downloader-v1.2.0-windows.zip'
         AssetName = 'HDDT-Downloader-v1.2.0-windows.zip'; Size = 100L
     }
     Update-HddtGuiReleaseState $testRelease

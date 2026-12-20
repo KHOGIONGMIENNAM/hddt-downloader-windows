@@ -691,7 +691,7 @@ $script:GuiControls.ActivityLog.Add_SelectionChanged({
 $script:GuiControls.CheckUpdates.Add_Click({ Start-HddtGuiUpdateCheck })
 $script:GuiControls.ReleasePage.Add_Click({
     try {
-        $url = 'https://github.com/dieutx/hddt-downloader-windows/releases/latest'
+        $url = Get-HddtReleasesPageUrl
         if ($null -ne $script:GuiLatestRelease) { $url = $script:GuiLatestRelease.ReleaseUrl }
         Open-HddtGuiReleaseUrl $url
     }
